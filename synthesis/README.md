@@ -9,7 +9,7 @@ ships the Chinese prompt instantiations used for the Chinese medical textbooks i
 
 ## Install
 
-Python ≥ 3.10. The full setup (models, environment variables, end-to-end walkthrough) is in the
+Python ≥ 3.10. Model downloads and the short end-to-end commands are in the
 [top-level README](../README.md). For the synthesis driver alone:
 
 ```bash
@@ -68,6 +68,8 @@ Run `meddox-syn generate --help` for the full list.
 
 ## Commands
 
+Input is a MinerU `*_content_list.json`: a JSON array of blocks in reading order. A block with `text_level` is a heading; following body blocks belong to it. `table` and `image` blocks are kept only when converted to text with `--enrichment-backend cloud` (`ENRICHMENT_API_KEY`, `ENRICHMENT_BASE_URL`, `ENRICHMENT_MODEL`).
+
 ```bash
 # Structure-only preview (no LLM)
 python3 -m meddox.cli.main preprocess \
@@ -81,11 +83,44 @@ EMBED=/abs/path/to/bge-m3 bash scripts/run_kc_min.sh     # writes output/kc
 EMBED=/abs/path/to/bge-m3 bash scripts/run_ci_min.sh     # writes output/ci
 ```
 
-The scripts also read `PYTHON` (interpreter, default `python3`) and `DEVICE` (embedder device, default `cpu`).
+The scripts also read `PYTHON` (interpreter, default `python3`), `PRE_DIR`, `OUT_DIR`, and `DEVICE` (embedder device, default `cpu`). Relative `EMBED` paths are resolved from this directory.
 
-`examples/sample_content_list.json` is a fictional short document for wiring checks, not a medical source.
+`examples/sample_content_list.json` is a fictional short document for wiring checks, not a medical source. On that file, raise `--summary-ratio` to `0.5` and lower `--ci-min-chunk-chars` to `200`; the defaults assume book-length sections.
 
-Outputs per run: `dataset.json` (accepted experiences only), `traces.json` (full trajectories, including Judge scores and
+Own documents, from the repository root after `pip install -e synthesis`:
+
+```bash
+meddox-syn preprocess --input-json book_content_list.json --output-dir out/book/pre --doc-id book
+
+meddox-syn generate --synthesis-mode knowledge \
+  --input-processed-json out/book/pre/processed_docs/book.processed.json \
+  --summary-db out/book/pre/summary_db.json --output out/book/kc \
+  --reflector-memory out/book/memory.json
+
+meddox-syn generate --synthesis-mode clinical --all-heading-levels \
+  --input-processed-json out/book/pre/processed_docs/book.processed.json \
+  --summary-db out/book/pre/summary_db.json --output out/book/ci \
+  --reflector-memory out/book/memory.json
+```
+
+`meddox-syn pipeline --input-json <content_list.json> --output <dir> --doc-id <id>` runs preprocess and Knowledge Construction together and writes `<dir>/preprocess/` and `<dir>/results/`.
+
+Other generate flags: `--limit N`, `--random-chunks --random-seed S`, `--focus-uid UID`, `--levels 2 3`, `--max-qa N`, `--max-questions N`, `--chunk-concurrency N`, `--judge-concurrency N`, `--resume`, `--summary-data-root DIR` (load every `summary_db.json` under DIR so the Student can retrieve across books). `--dry-run` on preprocess writes `summary_chunks_preview.json` without calling an LLM.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| `Error code: 404` / `model not found` | The gateway does not serve a default role model; set `MEDDOX_*_MODEL` |
+| Every section is `skip too_short`, or `summary_db.json` is empty | Sections are shorter than `80 / --summary-ratio` characters; raise `--summary-ratio` |
+| CI prints `Loaded 0 chunks` | Windows are shorter than `--ci-min-chunk-chars` (default 1000); lower it |
+| KC prints `Loaded 0 chunks` | No heading at `--levels` (default 2 3); use `--levels 1 2` or `--all-heading-levels` |
+| `reflector_memory.json` has no rules after a small run | The Reflector runs every 10 trajectories; lower `--reflector-period` |
+| Rate-limit errors | Lower `--chunk-concurrency` and `--judge-concurrency` |
+
+## Outputs
+
+Each run writes: `dataset.json` (accepted experiences only), `traces.json` (full trajectories, including Judge scores and
 revision rounds), `chunk_skips.json`, `reflector_memory.json` (Reflector memory bank), and `token_usage.json`.
 `dataset.json` keeps the source text (`document_unit`, `retrieved_context_full`); remove these fields before sharing
 records derived from documents you are not allowed to redistribute.
