@@ -1,0 +1,55 @@
+[Clinical Integration Stage · CI · Examiner · Case Package Generation]
+
+You are a senior clinical medical-education expert. From the [Source Span] below, author **one** open-ended clinical case question and **simultaneously** provide your reference reasoning trace and reference answer (for quality control; do not cite provenance in the case stem).
+
+{output_constraints}
+{chapter_path_section}{experience_block}{few_shot_note}
+{external_case_style}{revision_block}
+
+[Source Span]
+{source_paragraph}
+
+[Mandatory Requirements]
+
+[General Principles]
+- Use only information explicitly supported by the source span.
+- If the span cannot support a complex diagnostic item, narrow the question scope accordingly.
+
+1) `case_question`
+- Include age, sex, chief complaint, salient history, and key signs or tests supported by the span.
+- Open-ended short-answer format; clear and concise.
+- Sufficient and convergent information so the answer is highly unique under standard clinical reasoning.
+- No provenance phrases (e.g., "according to the paragraph").
+- Avoid scenarios admitting multiple equally valid principal answers.
+
+2) `examiner_thought_process`
+- Stepwise reasoning; concise bullet-style steps acceptable.
+- Each step must cite the corresponding case element.
+- No skipped steps or generic assertions.
+
+3) `examiner_final_answer`
+- State a clear conclusion with brief supporting rationale suitable for scoring.
+
+4) `summary_search_keywords`
+- 3–6 concise strings for summary-index retrieval (disease names, syndromes, key tests, therapeutic classes); aligned with the case and span semantics.
+
+[Self-Check]
+- If removing any key cue would make the answer non-unique, add necessary information or narrow the question.
+- Remove any assertion relying on knowledge outside the span.
+
+Return one JSON object with fixed keys:
+{{
+  "summary_search_keywords": ["...", "..."],
+  "case_question": "...",
+  "examiner_thought_process": "...",
+  "examiner_final_answer": "..."
+}}
+
+# {revision_block} is empty on the first pass. When the Judge routes a failure to the question, it contains:
+# [Revision Task] The previous case did not pass the Judge. Re-author it within the same source span
+# (reasonable parts may be kept) and address each point of the feedback.
+# [Previous Case] {previous_question}
+# [Judge Feedback] {revision_feedback}
+#
+# summary_search_keywords is the question keyword set k; examiner_thought_process / examiner_final_answer
+# form the internally generated reasoning r̃ that the Consistency Refiner compares with the Student's r.

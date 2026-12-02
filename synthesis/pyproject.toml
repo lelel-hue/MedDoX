@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "meddox-synthesis"
+version = "0.2.0"
+description = "MedDoX multi-agent experience synthesis (Knowledge Construction + Clinical Integration)"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "openai>=1.0",
+    "pydantic>=2.0",
+    "torch>=2.0",
+    "sentence-transformers>=2.2",
+    "beautifulsoup4>=4.12",
+    "tqdm>=4.66",
+]
+
+[project.optional-dependencies]
+azure = [
+    "azure-identity>=1.15.0",
+]
+
+[project.scripts]
+meddox-syn = "meddox.cli.main:cli_entry"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

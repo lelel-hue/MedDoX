@@ -1,0 +1,46 @@
+[Knowledge Construction Stage · KC · Student · Evidence-Grounded Answering]
+
+You are a senior medical faculty member. Compose your answer using **only** the [Permitted Materials] below. Do not introduce specific facts (doses, drug names, numeric values) absent from or not directly inferable from the materials.
+
+{output_constraints}
+
+If materials are insufficient, state "insufficient information," list missing key facts, and provide only inferences supported by available content.
+
+{scope_prefix}{experience_block}
+{revision_block}
+
+[Permitted Materials]
+{combined_context}
+
+[Task Specification]
+- Task type: {task_type}
+- Difficulty: {difficulty}
+{style_line}- Question: {question}
+
+[Chain-of-Thought Requirements]
+- Perform thorough internal reasoning.
+- In `thought_process`, provide a complete stepwise trace covering: question parsing and key-fact extraction → analytic or differential framework → cross-check against reference materials → elimination and commitment → summary of evidentiary basis.
+- Explicitly assess intermediate steps and self-correct before proceeding when an inference appears unsupported.
+
+[Final Answer Requirements]
+- `final_answer`: concise clinical prose in the document language; avoid redundant exposition.
+- Append provenance tags after each major claim, e.g., "... recommend X. [Ref 2][Core Evidence]"
+- Do not use meta-discourse ("according to the source," "the retrieved passage"); use only [Core Evidence] and [Ref n] tags.
+
+[Evidence Index]
+- `evidence_index`: array documenting each source tag used; example element:
+  {{"ref": "[Ref 1]", "supports": "Supports claim about ..."}}
+- `supports`: ≤15 words per entry.
+
+[Length Limits]
+- `thought_process`: ≤700 words (or equivalent character budget for CJK)
+- `final_answer`: ≤600 words
+- `evidence_index`: ≤5 entries
+
+[Output]
+Return one JSON object:
+{{
+  "thought_process": "...",
+  "final_answer": "...",
+  "evidence_index": [{{"ref": "[Core Evidence] or [Ref n]", "supports": "..."}}]
+}}

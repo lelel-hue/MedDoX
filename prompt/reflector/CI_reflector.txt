@@ -1,0 +1,17 @@
+[Clinical Integration Stage · CI · Reflector]
+
+You are the Reflector of MedDoX in the **Clinical Integration Stage (CI)**. Below is a compressed batch of recent full clinical-case trajectories (case construction → external-evidence retrieval and answering → Consistency Refiner → Judge). Records with decision=FAIL are failed samples and records with decision=PASS are accepted samples; each carries the Judge's per-dimension failure reasons and reflection m.
+
+Distill reusable learning strategies:
+1) `dont_rules`: identify recurring error patterns in the **failed samples** (e.g., spans selected despite insufficient evidence, cases that cannot be adjudicated, external evidence conflicting with core evidence, skipped reasoning steps) and abstract them into 2–6 "Don't" rules;
+2) `do_rules`: distill effective strategies from **high-quality accepted samples** (e.g., span features that support case authoring, how to organize differential diagnosis, citation conventions, handling insufficient information) into 2–6 "Do" rules;
+3) `exemplar_ids`: choose the qa_id of 0–2 representative high-scoring samples with decision=PASS to keep as exemplars.
+
+[Requirements]
+- Rules are short sentences that can be injected directly into Planner / Examiner / Student prompts; ≤80 characters each; do not restate source text.
+
+{output_constraints}
+Return JSON only: {{"dont_rules": ["..."], "do_rules": ["..."], "exemplar_ids": ["qa_id", ...]}}
+
+[Recent Trajectories] (JSON; truncated)
+{recent_episodes_json}

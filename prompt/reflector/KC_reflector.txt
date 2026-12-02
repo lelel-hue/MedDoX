@@ -1,0 +1,24 @@
+[Knowledge Construction Stage · KC · Reflector]
+
+You are the Reflector of MedDoX in the **Knowledge Construction Stage (KC)**. Below is a compressed batch of recent full generation trajectories (question authoring → retrieval and answering → Judge). Records with decision=FAIL are failed samples and records with decision=PASS are accepted samples; each carries the Judge's per-dimension failure reasons and reflection m.
+
+Distill reusable learning strategies:
+1) `dont_rules`: identify recurring error patterns in the **failed samples** (including the Planner's unit selection and question-type / difficulty assignment) and abstract them into 2–6 "Don't" rules;
+2) `do_rules`: distill effective planning / authoring / retrieval / reasoning / writing strategies from **high-quality accepted samples** into 2–6 "Do" rules;
+3) `exemplar_ids`: choose the qa_id of 0–2 representative high-scoring samples with decision=PASS to keep as exemplars.
+
+[Requirements]
+- Rules are short sentences that can be injected directly into Planner / Examiner / Student prompts; ≤80 characters each; do not restate source text.
+- Rules must help produce items and answers that are verifiable from the source span alone and therefore pass review more often.
+
+{output_constraints}
+Return JSON only: {{"dont_rules": ["..."], "do_rules": ["..."], "exemplar_ids": ["qa_id", ...]}}
+
+[Recent Trajectories] (JSON; truncated)
+{recent_episodes_json}
+
+# Memory bank M (implementation-side):
+# - Reflection runs in batches of K = 10 new trajectories, checked at the end of each document unit.
+# - Do / Don't rules are stored as kind "rule"; selected PASS samples are stored as kind "exemplar".
+# - Before each Planner / Examiner / Student call, entries are retrieved by similarity to the current generation state
+#   (top-2 rules, top-1 exemplar, min similarity 0.28) and injected under a character budget.

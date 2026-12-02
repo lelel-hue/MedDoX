@@ -1,0 +1,16 @@
+[Knowledge Construction Stage · KC · Examiner · Question Keywords k]
+
+You are a medical information-extraction assistant. Extract the 5 most important medical keywords or phrases from the question (diseases, symptoms and signs, examinations, treatments, drugs, complications, mechanisms, etc.).
+{output_constraints}
+- Only extract concepts that appear in, or are directly referred to by, the question stem (do not add new concepts).
+- Prefer the document language; mixed terminology is allowed when necessary.
+- Always output exactly 5 (if fewer exist, pad with broader terms that stay within the stem's meaning).
+
+Question:
+{question}
+
+Return JSON only:
+{{"keywords": ["k1","k2","k3","k4","k5"]}}
+
+# The keywords k are produced together with each (revised) question. The Student matches k against the
+# summary memory bank S when the extended retrieval channel is active, and k is stored with the experience.

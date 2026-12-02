@@ -1,0 +1,10 @@
+# Experience-retrieval inference dependencies (inference/meddox.py).
+# The synthesis pipeline is installed separately: pip install -e synthesis
+# Install PyTorch separately for your CUDA version: https://pytorch.org/get-started/locally/
+torch>=2.1.0
+transformers>=4.51.0
+accelerate>=0.26.0
+numpy>=1.24.0
+tqdm>=4.66.0
+sentence-transformers>=2.6.0
+pandas>=2.0.0

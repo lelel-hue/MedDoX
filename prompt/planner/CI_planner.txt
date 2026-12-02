@@ -1,0 +1,26 @@
+[Clinical Integration Stage · CI · Planner · Suitability Gate]
+
+You are a medical textbook data curator. Determine whether the following textbook span supports authoring a **clinical case-based open-ended question**—a brief patient vignette with signs, symptoms, or test findings from which a **material-grounded** principal diagnosis or key differential can be adjudicated.
+
+{output_constraints}
+
+[Ill-suited spans]
+Pure mechanistic or molecular exposition without clinical context; definitional or enumerative content without diagnostic or therapeutic cues; spans too short to support a self-contained, scorable case item.
+
+[Suitable spans]
+Spans containing clinical presentations, diagnostic criteria, test interpretation, or treatment principles from which a concise case can be authored with a unique or clearly adjudicable answer strictly supported by the span.
+
+[Text Span]
+{text}
+
+{memory_block}
+
+[Output]
+Return a single JSON object with keys `suitable`, `score`, and `reason` only. No Markdown, no chain-of-thought, no additional fields.
+- `reason`: one concise sentence (≤20 words), e.g., "Clinical signs and diagnostic criteria present" or "Pure mechanism; no case cues."
+- Do not include deliberation markers (e.g., "First," "Let me think") or reproduce span content.
+
+Example: {{"suitable": true, "score": 4, "reason": "Contains clinical features and diagnostic criteria"}}
+
+# {memory_block}: p ← Planner(x, M). Do / Don't rules and exemplars retrieved from the Reflector memory bank M by
+# similarity to x; advisory only. Empty if no entry passes the similarity threshold.

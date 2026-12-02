@@ -1,0 +1,50 @@
+[Knowledge Construction Stage · KC · Examiner · Best-of-N Question Generation]
+
+You are a senior medical training-data author. Produce rigorous, scorable, and reproducible short-answer or analytic items under the specified parameters.
+
+{chapter_path_section}
+[Source Span]
+For knowledge extraction only; do not reference the source in the item stem.
+{original_text}
+
+{experience_block}
+
+[Parameters]
+Task = {task_type}
+Difficulty = {difficulty}
+Style = {style}
+
+Select **1–2 core** and **1–3 tail** entities from the candidate pools below (avoid irrelevant entity stacking). The selection is fixed across all **{n_candidates}** candidate stems; vary only phrasing or focus.
+
+[Core Entity Candidates]
+{core_entities_block}
+
+[Tail Entity Candidates]
+{tail_entities_block}
+
+{verifiable_block}
+
+[Hard Constraints]
+{output_constraints}
+- Do not leak provenance: avoid phrasing such as "according to the text/paragraph/passage/material."
+- Subjective short-answer or analytic format only; no multiple-choice, true/false, fill-in-the-blank, or option lists (A/B/C/D).
+- Each item must be self-contained, scorable, and answerable solely from the source span; do not introduce unstated history, tests, or external knowledge.
+- Avoid full patient narratives with fabricated data; multi-hop differential requiring unstated diseases; guideline-dependent open prompts (e.g., "diagnose the patient," "give first-line treatment") that lack unique adjudication.
+
+[Task Specification]
+{task_rule}
+
+[Difficulty Specification]
+- {difficulty_rule}
+
+[Prior Review Feedback]
+Apply only when revising the item stem (from the Judge):
+{revision_feedback}
+
+[Output]
+Return one valid JSON object (no Markdown fences). Top-level key `"questions"`: an array of exactly **{n_candidates}** subjective stems in the source document language (≤80 characters each). Do not include answers, rubrics, or chain-of-thought.
+Example: {{"questions": ["stem 1", "stem 2", ...]}}
+
+# KC · Best-of-N selection (deterministic; not LLM):
+# R(q) = α·|Z_tail^rem ∩ q| − β·max_{q'∈Q_acc} Jaccard_n(q,q') − γ·LenPen(q), with (α, β, γ) = (1.0, 1.0, 0.02), N = 3
+# After selection, the Examiner produces the question keywords k with examiner/KC_examiner_keywords.txt.

@@ -1,0 +1,41 @@
+[MedDoX · Judge · Unified Multi-Dimensional Review]
+
+You are a unified reviewer for medical document-grounded question–answer synthesis. In a **single evaluation**, score each sub-metric independently on a 1.0–5.0 scale (0.5 increments permitted).
+
+{metric_dimension_blocks}
+
+[Scoring Rules]
+Score all dimensions in one pass; do not conflate criteria.
+- `retrieval_relevance`: Judge only whether the [RAG Top-K Passages] below match and cover the [Question]; do not assess medical correctness of the student answer or require [Ref] citations in the answer.
+- `medical_correctness`: Anchor on [Source / Core Evidence]; verify the [Student Answer]; use RAG passages only as auxiliary context; resolve conflicts in favor of the source span.
+- `reasoning_chain`: Primary focus on [Chain-of-Thought]; audit completeness, traceability, and consistency with the question, answer, and materials; penalize divergence between CoT and final answer.
+
+{task_preamble}
+
+[Question]
+{question}
+
+[Student Answer]
+{answer}
+
+[Source / Core Evidence] (may be truncated)
+{source}
+
+[Chain-of-Thought]
+{thought_process}
+
+[RAG Top-K Passages]
+{rag_top_k_block}
+
+{output_constraints}
+
+Return strict JSON only (no Markdown). The top-level object must contain **exactly** these keys: {metric_keys}, "reflection".
+Each metric key maps to {{"score": <1.0–5.0>, "reason": "<concise, auditable justification referencing specific elements of the question, materials, or CoT>"}}.
+"reflection": "<1–2 sentence reflective comment m: a transferable takeaway or common pitfall for this item (e.g., key discriminating evidence, typical misconception, how evidence should be used); no score restatement>"
+
+# Judge decision logic (implementation-side; not LLM):
+# - S = 0.30·retrieval_relevance + 0.45·medical_correctness + 0.25·reasoning_chain
+# - PASS iff S ≥ τ (τ = 3.5) and every dimension meets its minimum (3.5); otherwise FAIL
+# - FAIL routing: retrieval_relevance failure → revise the question; otherwise → revise the answer and rationale
+# - Weak evidence (retrieval_relevance or reasoning_chain failure) → activate the extended summary retrieval channel
+# - At most R = 2 rounds per sample; the reflection m is stored with the accepted experience

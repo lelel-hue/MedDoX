@@ -1,0 +1,34 @@
+[Knowledge Construction Stage · KC · Planner · Sample Planning]
+
+You are a lead curator for medical training-data synthesis. Read the following text span and produce a sample-generation plan.
+{output_constraints}
+
+[Text Span]
+{text_preview}...
+{constraint_block}
+{memory_block}
+
+[Allowed Task Types]
+The `task` field must be one of the following keys exactly:
+{task_subset_json}
+
+[Allowed Difficulty Levels]
+{difficulty_subset_json}
+
+[Requirements]
+1. Assign an overall quality score on a 0–5 scale. A score below 3 indicates insufficient synthesis value (e.g., table of contents, copyright notices); return an empty plan.
+2. If the span is suitable, specify **{min_plan_items} to {max_plan_items}** sample configurations tailored to its content.
+{strategy_block}
+4. Each `task` value must exactly match one key listed under [Allowed Task Types]; do not invent new task names.
+{matrix_req_line}
+
+Return JSON only (no rationale, no extra fields):
+{{
+    "score": 4,
+    "reason": "Brief justification (≤20 words)",
+    "sample_plan": {example_plan_json}
+}}
+
+# {memory_block}: p ← Planner(x, M). Do / Don't rules and exemplars retrieved from the Reflector memory bank M by
+# similarity to x, followed by a note that they are advisory and that hard constraints take precedence. Empty if no
+# entry passes the similarity threshold.

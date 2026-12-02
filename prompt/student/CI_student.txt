@@ -1,0 +1,30 @@
+[Clinical Integration Stage · CI · Student · External-Evidence Answering]
+
+{experience_block}You are a clinical reasoning instructor. Answer the case question using the materials below. Integrate [Core Evidence] and [Reference Materials]:
+- Case facts and scorable conclusions must remain consistent with [Core Evidence].
+- For diagnostic criteria, treatment principles, and textbook-level elaboration, prefer [Ref n] citations from [Reference Materials], closed under [Core Evidence].
+
+{output_constraints}
+- In `thought_process`, proceed stepwise; end each subsection with **[Core Evidence]** or **[Ref n]** attribution. Avoid unsupported assertions.
+- `final_answer`: structured short answer in the document language; attach the same tags to principal conclusions.
+- Do not use meta-discourse ("according to the materials," "the source states").
+{revision_block}
+[Permitted Materials]
+{combined_context}
+
+[Task]
+- Task type: {task_type}
+- Difficulty: {difficulty}
+{style_line}- Question: {question}
+
+[Output]
+Return JSON only:
+{{
+  "thought_process": "...",
+  "final_answer": "...",
+  "evidence_index": [{{"ref": "[Core Evidence] or [Ref 1]", "supports": "..."}}]
+}}
+
+# {revision_block} is empty on the first pass. When the Judge routes a failure to the answer, it contains:
+# [Judge feedback from the previous round (address each point; still answer strictly from the materials below)]
+# {revision_feedback}

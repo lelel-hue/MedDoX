@@ -1,0 +1,65 @@
+# Default hyperparameters for MedDoX.
+# `experience_retrieval` is read by inference/meddox.py.
+# `synthesis` mirrors the defaults hard-wired in synthesis/src/meddox (config.py,
+# multi_agent_models.py, cli/main.py) and is kept here as a single reference.
+
+experience_retrieval:
+  # Score(q*, e_i) = α·Dense(q*, q_i ⊕ a_i) + β·BM25(q*, e_i) + σ·Dense_KW(q*, k_i^exp)
+  w_dense: 0.5
+  w_bm25: 0.2
+  w_keyword: 0.3
+  # Top-k experiences injected as in-context demonstrations
+  final_top_k: 3
+  # First-stage candidate pools (dense ∪ sparse) and cross-encoder rerank pool
+  dense_top_k: 24
+  sparse_top_k: 24
+  rerank_pool_size: 20
+  embed_batch_size: 32
+  max_context_chars: 3000
+  temperature: 0.1
+  max_new_tokens: 4096
+  bm25_k1: 1.5
+  bm25_b: 0.75
+  # Keyword-side PrimeKG expansion k_i -> k_i^exp (phenotype / diagnosis relations)
+  primekg_max_seed_terms: 12
+  primekg_max_neighbors_per_seed: 4
+  primekg_max_expanded_terms: 24
+
+synthesis:
+  # Role backbones
+  planner_model: gpt-5.4-mini
+  entity_miner_model: gpt-5.4-mini
+  examiner_model: gpt-5.2
+  student_model: gpt-5.2
+  judge_model: claude-sonnet-4-7
+  reflector_model: gpt-5.4-mini
+  summary_rerank_model: gpt-5.4-mini
+  consistency_refiner_model: gpt-5.2
+  # Student retrieval embedder
+  embedding_model: BAAI/bge-m3
+  # Judge: 1-5 Likert per dimension; accept iff S ≥ τ and every dimension ≥ its minimum
+  judge_weight_relevance: 0.30
+  judge_weight_medical: 0.45
+  judge_weight_reasoning: 0.25
+  judge_accept_threshold: 3.5
+  judge_dimension_min: 3.5
+  max_revision_rounds: 2
+  # Planner / Examiner (Best-of-N reward R(q) = α·|tail ∩ q| − β·maxJaccard − γ·LenPen)
+  planner_min_score: 3
+  max_examination_rounds: 7
+  best_of_n: 3
+  best_of_n_alpha: 1.0
+  best_of_n_beta: 1.0
+  best_of_n_gamma: 0.02
+  # Reflector: distil Do / Don't rules and exemplars every K trajectories
+  reflector_period: 10
+  memory_inject_min_score: 0.28
+  # Knowledge Construction coverage stopping: Cov ≥ ρ
+  coverage_rho: 0.8
+  # Clinical Integration windows and Student retrieval windows
+  ci_chunk_size: 4000
+  ci_chunk_overlap: 500
+  rag_max_window_chars: 900
+  rag_window_overlap: 100
+  rag_top_k: 5
+  summary_top_k: 8

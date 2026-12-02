@@ -1,0 +1,22 @@
+{
+  "Clinical Diagnosis": {
+    "name": "Clinical Diagnostic Reasoning",
+    "rule": "Provide a set of clinical findings or test results (case vignette) and require inference of the most likely diagnosis and differential considerations."
+  },
+  "Treatment Plan": {
+    "name": "Treatment Planning",
+    "rule": "Given a stated diagnosis or disease stage, ask about first-line therapy, dose adjustment, surgical indications, or contraindications."
+  },
+  "Pathophysiology": {
+    "name": "Pathophysiology and Mechanism",
+    "rule": "Ask for explanation of disease mechanisms or pharmacologic action pathways grounded in the source span."
+  },
+  "Risk Management": {
+    "name": "Risk and Complications",
+    "rule": "Ask about adverse effects, complication warning signs, or long-term prognosis assessment."
+  },
+  "Medical Knowledge QA": {
+    "name": "Medical Knowledge Question Answering",
+    "rule": "Verifiable knowledge QA grounded in the source text; no case-style clinical diagnosis requiring external inference."
+  }
+}
